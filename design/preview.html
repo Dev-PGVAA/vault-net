@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultNet Design System Specimen — Signal Graphite</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--vn-bg);
+      color: var(--vn-text);
+      font-family: var(--vn-font-ui);
+      font-size: var(--vn-text-body);
+      line-height: var(--vn-leading-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--vn-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow {
+      font-family: var(--vn-font-mono);
+      font-size: var(--vn-text-caption);
+      letter-spacing: var(--vn-tracking-caption);
+      text-transform: uppercase;
+      color: var(--vn-text-3);
+    }
+
+    /* App Window Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--vn-sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .rail {
+      background: var(--vn-surface-1);
+      border-right: 1px solid var(--vn-line);
+      padding: var(--vn-space-5) var(--vn-space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--vn-space-5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--vn-space-2);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: var(--vn-space-2);
+    }
+
+    .brand-glyph {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--vn-radius-sm);
+      background: var(--vn-surface-2);
+      border: 1px solid var(--vn-line-strong);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .brand-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--vn-ok);
+      box-shadow: var(--vn-glow-ok);
+    }
+
+    .brand-title {
+      font-family: var(--vn-font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: var(--vn-radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--vn-text-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: var(--vn-surface-2);
+      color: var(--vn-text);
+    }
+
+    .nav-btn.active {
+      background: var(--vn-surface-2);
+      border-color: var(--vn-line-strong);
+      color: var(--vn-text);
+      position: relative;
+    }
+
+    .nav-btn.active::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 7px;
+      bottom: 7px;
+      width: 2px;
+      background: var(--vn-accent);
+      border-radius: 2px;
+    }
+
+    .count-chip {
+      font-family: var(--vn-font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: var(--vn-radius-xs);
+      background: var(--vn-surface-3);
+      color: var(--vn-text-2);
+    }
+
+    .rail-foot {
+      margin-top: auto;
+      padding: var(--vn-space-3) var(--vn-space-2) 0;
+      border-top: 1px solid var(--vn-line);
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--vn-text-3);
+    }
+
+    .kv-line {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      padding: var(--vn-space-6) var(--vn-space-8) var(--vn-space-12);
+      max-width: var(--vn-content-max);
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--vn-space-3);
+      margin-bottom: var(--vn-space-5);
+      padding-bottom: var(--vn-space-4);
+      border-bottom: 1px solid var(--vn-line);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--vn-space-2);
+    }
+
+    .btn {
+      height: var(--vn-control-h);
+      padding: 0 12px;
+      border-radius: var(--vn-radius-sm);
+      border: 1px solid var(--vn-line-strong);
+      background: var(--vn-surface-1);
+      color: var(--vn-text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color var(--vn-dur-instant), background var(--vn-dur-instant);
+    }
+
+    .btn:hover {
+      background: var(--vn-surface-2);
+      border-color: var(--vn-text-3);
+    }
+
+    .btn-accent {
+      background: var(--vn-accent-soft);
+      border-color: var(--vn-accent);
+      color: var(--vn-text);
+    }
+
+    .btn-sm {
+      height: var(--vn-control-h-sm);
+      padding: 0 9px;
+      font-size: 12px;
+    }
+
+    /* Hero Deck: Truth Sentence + Tactile Arm Switch */
+    .hero-deck {
+      background: var(--vn-surface-1);
+      border: 1px solid var(--vn-line);
+      border-radius: var(--vn-radius-lg);
+      box-shadow: var(--vn-shadow-1);
+      overflow: hidden;
+      margin-bottom: var(--vn-space-4);
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--vn-space-6);
+      padding: var(--vn-space-6);
+      align-items: center;
+    }
+
+    .truth-sentence {
+      font-family: var(--vn-font-display);
+      font-size: 26px;
+      font-weight: 650;
+      letter-spacing: var(--vn-tracking-display);
+      line-height: 1.22;
+      margin: 8px 0 12px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--vn-radius-xs);
+      font-family: var(--vn-font-mono);
+      font-size: 11.5px;
+      border: 1px solid var(--vn-line);
+      background: var(--vn-surface-2);
+      color: var(--vn-text-2);
+    }
+
+    .led {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--vn-off);
+      flex-shrink: 0;
+    }
+    .led.ok { background: var(--vn-ok); box-shadow: var(--vn-glow-ok); }
+    .led.warn { background: var(--vn-warn); box-shadow: var(--vn-glow-warn); }
+    .led.bad { background: var(--vn-bad); box-shadow: var(--vn-glow-bad); }
+
+    /* SIGNATURE COMPONENT 1: Conceptzilla x Hardware Tactile Arm Switch */
+    .arm-switch-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .arm-switch {
+      width: 228px;
+      height: 70px;
+      border-radius: var(--vn-radius-pill);
+      background: var(--vn-surface-2);
+      border: 1px solid var(--vn-line-strong);
+      padding: 7px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      outline: none;
+      transition: border-color var(--vn-dur-base) var(--vn-ease-out);
+    }
+
+    .arm-switch:focus-visible {
+      outline: 2px solid var(--vn-focus);
+      outline-offset: 3px;
+    }
+
+    .arm-ticks {
+      position: absolute;
+      inset: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .arm-ticks span {
+      width: 1px;
+      height: 10px;
+      background: var(--vn-line-strong);
+    }
+
+    .arm-track-label {
+      font-family: var(--vn-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vn-text-3);
+      padding: 0 16px;
+      z-index: 1;
+    }
+
+    .arm-thumb {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 104px;
+      height: 56px;
+      border-radius: var(--vn-radius-pill);
+      background: var(--vn-surface-1);
+      border: 1px solid var(--vn-line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--vn-font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      z-index: 2;
+      transition: transform var(--vn-dur-slow) var(--vn-ease-spring),
+                  border-color var(--vn-dur-base),
+                  box-shadow var(--vn-dur-base);
+    }
+
+    .arm-ring {
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      border: 2px solid var(--vn-off);
+    }
+
+    /* Switch states */
+    .arm-switch[data-state='disarmed'] .arm-thumb {
+      transform: translateX(0);
+    }
+    .arm-switch[data-state='arming'] .arm-thumb {
+      transform: translateX(56px);
+      border-color: var(--vn-warn);
+      box-shadow: var(--vn-glow-warn);
+    }
+    .arm-switch[data-state='arming'] .arm-ring {
+      border-color: var(--vn-warn);
+      background: var(--vn-warn);
+      animation: pulse var(--vn-dur-pulse) infinite ease-in-out;
+    }
+    .arm-switch[data-state='protected'] {
+      border-color: rgba(60, 245, 154, 0.45);
+    }
+    .arm-switch[data-state='protected'] .arm-thumb {
+      transform: translateX(110px);
+      border-color: var(--vn-ok);
+      box-shadow: var(--vn-glow-ok);
+      color: var(--vn-ok);
+    }
+    .arm-switch[data-state='protected'] .arm-ring {
+      border-color: var(--vn-ok);
+      background: var(--vn-ok);
+    }
+    .arm-switch[data-state='holding'] .arm-thumb {
+      transform: translateX(110px);
+      border-color: var(--vn-warn);
+      box-shadow: var(--vn-glow-warn);
+      color: var(--vn-warn);
+    }
+    .arm-switch[data-state='holding'] .arm-ring {
+      border-color: var(--vn-warn);
+      background: var(--vn-warn);
+    }
+    .arm-switch[data-state='tripped'] {
+      border-color: rgba(255, 92, 122, 0.5);
+    }
+    .arm-switch[data-state='tripped'] .arm-thumb {
+      transform: translateX(28px);
+      border-color: var(--vn-bad);
+      box-shadow: var(--vn-glow-bad);
+      color: var(--vn-bad);
+    }
+    .arm-switch[data-state='tripped'] .arm-ring {
+      border-color: var(--vn-bad);
+      background: var(--vn-bad);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* SIGNATURE COMPONENT 2: Alcove LED Dot-Matrix Route Strip */
+    .matrix-band {
+      border-top: 1px solid var(--vn-line);
+      background: var(--vn-surface-2);
+      padding: var(--vn-space-4) var(--vn-space-6);
+    }
+
+    .route-nodes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--vn-space-3);
+      margin-bottom: 12px;
+    }
+
+    .hop-box {
+      padding: 10px 12px;
+      background: var(--vn-surface-1);
+      border: 1px solid var(--vn-line);
+      border-radius: var(--vn-radius-sm);
+    }
+
+    .hop-title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hop-meta {
+      font-family: var(--vn-font-mono);
+      font-size: 11.5px;
+      color: var(--vn-text-2);
+      margin-top: 2px;
+    }
+
+    .dot-matrix {
+      display: grid;
+      grid-template-columns: repeat(64, var(--vn-led-size));
+      gap: var(--vn-led-gap);
+      overflow-x: auto;
+      padding: 4px 0 2px;
+    }
+
+    .dot {
+      width: var(--vn-led-size);
+      height: var(--vn-led-size);
+      border-radius: 1.5px;
+      background: var(--vn-off);
+      opacity: 0.22;
+    }
+    .dot.on-ok { background: var(--vn-ok); opacity: 1; }
+    .dot.on-warn { background: var(--vn-warn); opacity: 0.95; }
+    .dot.on-bad { background: var(--vn-bad); opacity: 1; }
+
+    /* Hairline Telemetry Strip (No card-in-card spam) */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      background: var(--vn-line);
+      gap: 1px;
+      border: 1px solid var(--vn-line);
+      border-radius: var(--vn-radius-md);
+      overflow: hidden;
+      margin-bottom: var(--vn-space-4);
+    }
+
+    .kpi-cell {
+      background: var(--vn-surface-1);
+      padding: 14px 16px;
+    }
+
+    .kpi-num {
+      font-family: var(--vn-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--vn-text-2);
+      margin-top: 2px;
+    }
+
+    /* Two-column Operational Modules (WarpProxy density) */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--vn-space-4);
+      margin-bottom: var(--vn-space-4);
+    }
+
+    .panel {
+      background: var(--vn-surface-1);
+      border: 1px solid var(--vn-line);
+      border-radius: var(--vn-radius-md);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--vn-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 2px 0 0;
+      font-family: var(--vn-font-display);
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    /* Safebox Cage Rows */
+    .cage-row {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--vn-line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+    }
+    .cage-row:last-child { border-bottom: 0; }
+
+    .lease-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--vn-ok);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: var(--vn-radius-xs);
+      font-family: var(--vn-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-ok { background: var(--vn-ok-soft); color: var(--vn-ok); }
+    .tag-warn { background: var(--vn-warn-soft); color: var(--vn-warn); }
+    .tag-bad { background: var(--vn-bad-soft); color: var(--vn-bad); }
+    .tag-violet { background: var(--vn-accent-soft); color: var(--vn-accent); }
+
+    /* Dense Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 9px 16px;
+      font-family: var(--vn-font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--vn-text-3);
+      border-bottom: 1px solid var(--vn-line);
+      background: var(--vn-surface-2);
+    }
+    td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--vn-line);
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr.diff-row { background: var(--vn-warn-soft); }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .hero-top, .route-nodes, .kpi-strip, .split-grid { grid-template-columns: 1fr; }
+      .arm-switch-wrap { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Navigation Rail -->
+    <aside class="rail">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brand-glyph"><span class="brand-led" id="rail-led"></span></div>
+          <div>
+            <div class="brand-title">VaultNet</div>
+            <div class="eyebrow" style="font-size:10px;">Aggregator · Cage</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-btn active">Command Deck <span class="count-chip">ON</span></button>
+        <button class="nav-btn">Aggregator &amp; Chains <span class="count-chip">48</span></button>
+        <button class="nav-btn">Safeboxes (Cages) <span class="count-chip">2/3</span></button>
+        <button class="nav-btn">Channel &amp; Leak Test <span class="count-chip">96</span></button>
+        <button class="nav-btn">Routing &amp; Kill Switch <span class="count-chip">PF</span></button>
+        <button class="nav-btn">Setup &amp; Scripts</button>
+      </nav>
+
+      <div class="rail-foot mono">
+        <div class="kv-line"><span>Core</span><span>sing-box 1.14.3</span></div>
+        <div class="kv-line"><span>Phys NIC</span><span>en0 (bound)</span></div>
+        <div class="kv-line"><span>System TUN</span><span>utun99</span></div>
+        <div class="kv-line"><span>Sources</span><span>Verge · Surge · VPS</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Design System Specimen · Signal Graphite v1.0</div>
+        </div>
+        <div class="controls">
+          <span class="eyebrow" style="margin-right:4px;">Simulate Switch State:</span>
+          <button class="btn btn-sm" onclick="setSwitchState('disarmed')">Disarmed</button>
+          <button class="btn btn-sm" onclick="setSwitchState('arming')">Arming</button>
+          <button class="btn btn-sm btn-accent" onclick="setSwitchState('protected')">Protected</button>
+          <button class="btn btn-sm" onclick="setSwitchState('holding')">Hold 12s</button>
+          <button class="btn btn-sm" onclick="setSwitchState('tripped')">Tripped</button>
+          <button class="btn btn-sm" onclick="toggleMask()" id="mask-btn">Hide IP: OFF</button>
+          <button class="btn btn-sm" onclick="toggleTheme()" id="theme-btn">Light Theme</button>
+        </div>
+      </header>
+
+      <!-- HERO COMMAND DECK -->
+      <section class="hero-deck" aria-label="Protection Status">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow" id="hero-eyebrow">SYSTEM TUN + 2 SAFEBOXES ARMED · LEASE VERIFIED 3S AGO</div>
+            <h1 class="truth-sentence" id="hero-sentence">
+              Protected. AI services see one static US ISP exit; Russian banks route direct.
+            </h1>
+            <div class="pill-row">
+              <span class="pill"><span class="led ok" id="pill-led"></span>Exit <strong class="ip-val" data-ip="198.51.100.42">198.51.100.42</strong> [US-NY]</span>
+              <span class="pill">Chain: Clash Pool (3) &rarr; Static ISP</span>
+              <span class="pill">pf Kill Switch: utun99 &middot; 1,342 CIDRs</span>
+              <span class="pill">IPv6: Suppressed</span>
+            </div>
+          </div>
+
+          <!-- Conceptzilla-inspired Tactile Arm Switch -->
+          <div class="arm-switch-wrap">
+            <button
+              class="arm-switch"
+              id="master-switch"
+              role="switch"
+              aria-checked="true"
+              aria-label="Master VPN and Kill Switch"
+              data-state="protected"
+              onclick="cycleSwitch()"
+            >
+              <span class="arm-track-label">OFF</span>
+              <div class="arm-ticks"><span></span><span></span><span></span><span></span><span></span></div>
+              <span class="arm-track-label">ARM</span>
+              <span class="arm-thumb">
+                <span class="arm-ring"></span>
+                <span id="thumb-text">GUARDED</span>
+              </span>
+            </button>
+            <span class="eyebrow" id="switch-caption">Click switch to cycle states &middot; 0 B leaked</span>
+          </div>
+        </div>
+
+        <!-- Alcove-inspired LED Dot-Matrix Multi-Hop Route -->
+        <div class="matrix-band">
+          <div class="route-nodes">
+            <div class="hop-box">
+              <div class="eyebrow">1 &middot; Host Physical NIC</div>
+              <div class="hop-title"><span class="led ok"></span>MacBook Pro (en0)</div>
+              <div class="hop-meta">Bypasses 3rd-party TUNs</div>
+            </div>
+            <div class="hop-box">
+              <div class="eyebrow">2 &middot; Aggregated Transit Pool</div>
+              <div class="hop-title"><span class="led ok"></span>LT-Vilnius REALITY</div>
+              <div class="hop-meta">Auto-failover &middot; 28 ms &middot; +2 standby</div>
+            </div>
+            <div class="hop-box">
+              <div class="eyebrow">3 &middot; Pinned Final Exit</div>
+              <div class="hop-title"><span class="led ok"></span>US Static ISP Anchor</div>
+              <div class="hop-meta"><span class="ip-val" data-ip="198.51.100.42">198.51.100.42</span> &middot; AS7018 AT&amp;T</div>
+            </div>
+            <div class="hop-box">
+              <div class="eyebrow">Direct Leak Guard (pf)</div>
+              <div class="hop-title"><span class="led bad"></span>Direct &rarr; Google/AI</div>
+              <div class="hop-meta">BLOCKED QUICK (0 escaped)</div>
+            </div>
+          </div>
+
+          <div class="eyebrow" style="margin-bottom:4px;">LED Route &amp; 64-Sample Channel Pulse (Mint = Clean RTT, Mustard = Failover Standby, Crimson = Blocked Direct Probe)</div>
+          <div class="dot-matrix" id="dot-matrix" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- CHANNEL & LEAK TELEMETRY STRIP -->
+      <section class="kpi-strip" aria-label="Channel Telemetry">
+        <div class="kpi-cell">
+          <div class="eyebrow">Channel Score</div>
+          <div class="kpi-num" style="color:var(--vn-ok);">96/100</div>
+          <div class="kpi-sub">1 Exit IP across 21 services</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="eyebrow">Throughput (Down / Up)</div>
+          <div class="kpi-num">342 / 188</div>
+          <div class="kpi-sub">Mbps &middot; TLS 1.3 + Vision</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="eyebrow">Latency &amp; Jitter</div>
+          <div class="kpi-num">38 ms</div>
+          <div class="kpi-sub">&plusmn;1.9 ms jitter &middot; 0.0% loss</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="eyebrow">PQ TLS / SSE Stream</div>
+          <div class="kpi-num" style="color:var(--vn-ok);">PASS</div>
+          <div class="kpi-sub">ML-KEM ClientHello no EOF</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="eyebrow">Clock &amp; Timezone</div>
+          <div class="kpi-num">+42 ms</div>
+          <div class="kpi-sub">TZ synced per Safebox</div>
+        </div>
+      </section>
+
+      <!-- SPLIT OPERATIONAL MODULES -->
+      <div class="split-grid">
+        <!-- Left: Safeboxes (Claude-Cage Workspaces) -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Claude-Cage Isolation Engine</div>
+              <h2 class="panel-title">Active Safeboxes (Per-Account Exit)</h2>
+            </div>
+            <button class="btn btn-sm">+ New Cage</button>
+          </div>
+
+          <div class="cage-row">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong>Claude Code &amp; Desktop — US</strong>
+                <span class="tag tag-ok">GUARDED &middot; 84s</span>
+                <span class="tag tag-violet">Account: sarah-pro</span>
+              </div>
+              <div class="mono" style="font-size:12px;color:var(--vn-text-2);margin-top:4px;">
+                127.0.0.1:24801 &middot; Exit <span class="ip-val" data-ip="198.51.100.42">198.51.100.42</span> [US] &middot; TZ America/New_York &middot; OAuth Hook
+              </div>
+            </div>
+            <div class="controls">
+              <button class="btn btn-sm">Browser</button>
+              <button class="btn btn-sm">Claude CLI</button>
+              <button class="btn btn-sm">Test</button>
+            </div>
+            <div class="lease-bar" style="width:93%;"></div>
+          </div>
+
+          <div class="cage-row">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong>Google Antigravity &amp; Gemini — LT</strong>
+                <span class="tag tag-ok">GUARDED &middot; 71s</span>
+                <span class="tag tag-violet">Account: agy-main</span>
+              </div>
+              <div class="mono" style="font-size:12px;color:var(--vn-text-2);margin-top:4px;">
+                127.0.0.1:24802 &middot; Exit <span class="ip-val" data-ip="185.212.140.19">185.212.140.19</span> [LT] &middot; TZ Europe/Vilnius &middot; Static Anchor
+              </div>
+            </div>
+            <div class="controls">
+              <button class="btn btn-sm">Browser</button>
+              <button class="btn btn-sm">Cursor</button>
+              <button class="btn btn-sm">Test</button>
+            </div>
+            <div class="lease-bar" style="width:78%;"></div>
+          </div>
+
+          <div class="cage-row">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong>Untrusted Agent Sandbox (Debian VM)</strong>
+                <span class="tag" style="background:var(--vn-surface-3);color:var(--vn-text-3);">GATE LOCKED</span>
+              </div>
+              <div class="mono" style="font-size:12px;color:var(--vn-text-3);margin-top:4px;">
+                Lima + gvisor-tap-vsock &middot; Write-Guard on .claude / .git/hooks &middot; 0 host root
+              </div>
+            </div>
+            <div class="controls">
+              <button class="btn btn-sm">Arm VM</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: VPN Client Aggregator Sources -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Multi-Client Node Aggregator</div>
+              <h2 class="panel-title">Discovered Sources &amp; Subscriptions</h2>
+            </div>
+            <button class="btn btn-sm">Scan Local Apps</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Imported</th>
+                <th>Sanitized</th>
+                <th>Best RTT</th>
+              </tr>
+            </thead>
+            <tbody class="mono">
+              <tr>
+                <td><strong>My Stealth VPS</strong> (SSH 1-Click)</td>
+                <td>2 (REALITY + HY2)</td>
+                <td><span class="tag tag-ok">Clean</span></td>
+                <td>28 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Clash Verge Rev</strong> (~/.config)</td>
+                <td>34 nodes</td>
+                <td><span class="tag tag-warn">Stripped 6 DIRECT</span></td>
+                <td>41 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Surge Mac</strong> (Profile.conf)</td>
+                <td>11 nodes + 2 chains</td>
+                <td><span class="tag tag-ok">Converted</span></td>
+                <td>49 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Static US ISP</strong> (Manual SOCKS5)</td>
+                <td>1 residential exit</td>
+                <td><span class="tag tag-violet">Pinned Exit</span></td>
+                <td>92 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- HOW SERVICES SEE YOU + MULTI-IP SAMPLE -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Channel &amp; Leak Audit &middot; Sample Matrix</div>
+            <h2 class="panel-title">How AI Services See You</h2>
+          </div>
+          <div class="controls">
+            <span class="tag tag-ok">Plain English</span>
+            <span class="tag" style="background:var(--vn-surface-2);color:var(--vn-text-2);">Technical</span>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Observed Exit IP</th>
+              <th>Region / ASN</th>
+              <th>Edge</th>
+              <th>Verdict</th>
+              <th>RTT</th>
+            </tr>
+          </thead>
+          <tbody class="mono">
+            <tr>
+              <td><strong>ChatGPT &amp; OpenAI Auth</strong> (4 hosts)</td>
+              <td class="ip-val" data-ip="198.51.100.42">198.51.100.42</td>
+              <td>US &middot; AS7018 AT&amp;T ISP</td>
+              <td>EWR</td>
+              <td><span class="tag tag-ok">Allowed &middot; Anchor Match</span></td>
+              <td>94 ms</td>
+            </tr>
+            <tr>
+              <td><strong>Claude &amp; Anthropic API</strong> (3 hosts)</td>
+              <td class="ip-val" data-ip="198.51.100.42">198.51.100.42</td>
+              <td>US &middot; AS7018 AT&amp;T ISP</td>
+              <td>EWR</td>
+              <td><span class="tag tag-ok">Allowed &middot; Anchor Match</span></td>
+              <td>91 ms</td>
+            </tr>
+            <tr>
+              <td><strong>Google / Antigravity</strong> (dns.google TXT)</td>
+              <td class="ip-val" data-ip="198.51.100.42">198.51.100.42</td>
+              <td>US &middot; Remote DoH Verified</td>
+              <td>IAD</td>
+              <td><span class="tag tag-ok">Allowed &middot; No DNS Leak</span></td>
+              <td>88 ms</td>
+            </tr>
+            <tr>
+              <td><strong>Yandex Control</strong> (ya.ru &middot; System Smart Split)</td>
+              <td>Direct ISP (Host only)</td>
+              <td>RU &middot; Blocked inside Safebox</td>
+              <td>DME</td>
+              <td><span class="tag tag-violet">Split Direct OK</span></td>
+              <td>14 ms</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STATES = {
+      disarmed: {
+        thumb: 'DISARMED',
+        checked: 'false',
+        led: '',
+        eyebrow: 'SYSTEM TUN OFF · SAFEBOXES REMAIN INDEPENDENTLY LOCKED',
+        sentence: 'System VPN is disarmed. Armed Safeboxes continue enforcing their own isolated tunnels.',
+        caption: 'Direct traffic allowed on host; Safeboxes stay fail-closed'
+      },
+      arming: {
+        thumb: 'VERIFYING',
+        checked: 'false',
+        led: 'warn',
+        eyebrow: 'ARMING_VERIFYING · STEP 3/5 (PROBING EXIT ANCHOR & DOH)',
+        sentence: 'Verifying exit consistency, Remote DoH, and post-quantum TLS handshake before opening gate…',
+        caption: 'Business traffic held at EgressGate until all checks pass'
+      },
+      protected: {
+        thumb: 'GUARDED',
+        checked: 'true',
+        led: 'ok',
+        eyebrow: 'SYSTEM TUN + 2 SAFEBOXES ARMED · LEASE VERIFIED 3S AGO',
+        sentence: 'Protected. AI services see one static US ISP exit; Russian banks route direct.',
+        caption: '90s dual-clock lease active · 0 B leaked'
+      },
+      holding: {
+        thumb: 'HOLD 12S',
+        checked: 'true',
+        led: 'warn',
+        eyebrow: 'DEGRADED_HOLD · FAILOVER TO STANDBY TRANSIT NODE #2',
+        sentence: 'Transit link hiccuped — holding new requests for 12s while switching transit; exit IP unchanged.',
+        caption: 'Hold Queue active (3 sockets paused, 0 ECONNREFUSED)'
+      },
+      tripped: {
+        thumb: 'LOCKED',
+        checked: 'false',
+        led: 'bad',
+        eyebrow: 'FAIL-CLOSED TRIPPED · EXIT ANCHOR DRIFT BLOCKED',
+        sentence: 'Traffic paused: upstream returned 203.0.113.9 instead of pinned 198.51.100.42.',
+        caption: '0 packets escaped · Re-verify or approve new anchor'
+      }
+    };
+
+    const ORDER = ['protected', 'holding', 'tripped', 'disarmed', 'arming'];
+    let currentState = 'protected';
+    let masked = false;
+
+    function setSwitchState(st) {
+      currentState = st;
+      const sw = document.getElementById('master-switch');
+      const cfg = STATES[st];
+      sw.dataset.state = st;
+      sw.setAttribute('aria-checked', cfg.checked);
+      document.getElementById('thumb-text').textContent = cfg.thumb;
+      document.getElementById('hero-eyebrow').textContent = cfg.eyebrow;
+      document.getElementById('hero-sentence').textContent = cfg.sentence;
+      document.getElementById('switch-caption').textContent = cfg.caption;
+
+      const railLed = document.getElementById('rail-led');
+      const pillLed = document.getElementById('pill-led');
+      railLed.style.background = cfg.led === 'ok' ? 'var(--vn-ok)' : cfg.led === 'warn' ? 'var(--vn-warn)' : cfg.led === 'bad' ? 'var(--vn-bad)' : 'var(--vn-off)';
+      railLed.style.boxShadow = cfg.led === 'ok' ? 'var(--vn-glow-ok)' : cfg.led === 'warn' ? 'var(--vn-glow-warn)' : cfg.led === 'bad' ? 'var(--vn-glow-bad)' : 'none';
+      pillLed.className = 'led ' + cfg.led;
+      renderMatrix(st);
+    }
+
+    function cycleSwitch() {
+      const idx = (ORDER.indexOf(currentState) + 1) % ORDER.length;
+      setSwitchState(ORDER[idx]);
+    }
+
+    function toggleMask() {
+      masked = !masked;
+      document.getElementById('mask-btn').textContent = 'Hide IP: ' + (masked ? 'ON' : 'OFF');
+      document.querySelectorAll('.ip-val').forEach((el) => {
+        const raw = el.dataset.ip;
+        if (!masked) {
+          el.textContent = raw;
+        } else {
+          const p = raw.split('.');
+          el.textContent = p[0] + '.•••.•••.' + p[3];
+        }
+      });
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      document.getElementById('theme-btn').textContent = next === 'dark' ? 'Light Theme' : 'Dark Theme';
+    }
+
+    function renderMatrix(st) {
+      const wrap = document.getElementById('dot-matrix');
+      wrap.innerHTML = '';
+      // 3 rows x 64 cols LED matrix
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 64; c++) {
+          const d = document.createElement('span');
+          let cls = 'dot';
+          if (st === 'disarmed') {
+            if (r === 1 && c < 8) cls += ' on-warn';
+          } else if (st === 'tripped') {
+            if (r === 1 && c < 30) cls += ' on-bad';
+            if ((r === 0 || r === 2) && c === 30) cls += ' on-bad';
+          } else if (st === 'holding' || st === 'arming') {
+            if (r === 1 && c % 2 === 0 && c < 48) cls += ' on-warn';
+          } else {
+            // Protected: lit primary trace on row 1, standby pool row 0, blocked direct probe at end of row 2
+            if (r === 1 && c < 58) cls += ' on-ok';
+            else if (r === 0 && c >= 14 && c <= 32 && c % 3 === 0) cls += ' on-warn';
+            else if (r === 2 && c >= 50 && c <= 54) cls += ' on-bad';
+          }
+          d.className = cls;
+          wrap.appendChild(d);
+        }
+      }
+    }
+
+    renderMatrix('protected');
+  </script>
+</body>
+</html>

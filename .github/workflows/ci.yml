@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            goos: darwin
+            race: "1"
+          - os: ubuntu-latest
+            goos: linux
+            race: "1"
+          - os: windows-latest
+            goos: windows
+            race: "0"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install web dependencies
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Build web UI & run design lint
+        run: |
+          pnpm --dir web run build
+          pnpm --dir web run check:design
+
+      - name: Run Go tests (race)
+        if: matrix.race == '1'
+        env:
+          VAULTNET_DISABLE_KEYCHAIN: "1"
+        run: go test -count=1 -race ./...
+
+      - name: Run Go tests (Windows)
+        if: matrix.race == '0'
+        env:
+          CGO_ENABLED: "0"
+          VAULTNET_DISABLE_KEYCHAIN: "1"
+        run: go test -count=1 ./...
+
+      - name: Build CLI (Linux / Windows)
+        if: matrix.goos != 'darwin'
+        shell: bash
+        run: |
+          EXT=""
+          if [ "${{ matrix.goos }}" = "windows" ]; then EXT=".exe"; fi
+          CGO_ENABLED=0 go build -trimpath -o "./vaultnet${EXT}" ./cmd/vaultnet
+
+      - name: Build macOS app & verify DMG packaging
+        if: matrix.goos == 'darwin'
+        shell: bash
+        run: |
+          chmod +x ./scripts/package-macos-app.sh ./scripts/package-macos-dmg.sh
+          SKIP_UI_BUILD=1 VERSION="ci-${GITHUB_SHA::7}" ./scripts/package-macos-dmg.sh
+          ls -lh dist/*.dmg

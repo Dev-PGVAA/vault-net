@@ -1,0 +1,199 @@
+/*
+ * VaultNet Design Tokens — Pure OLED Grayscale & Alabaster Editorial
+ * Font: Bricolage Grotesque Variable + JetBrains Mono Variable (100% offline bundled)
+ */
+
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* ---------- Editorial Alabaster & Monochrome Stone (Light) ---------- */
+  --bg: #f6f6f5;
+  --surface: #ededeb;
+  --surface-elevated: #ffffff;
+  --surface-head: #f2f2f0;
+  --surface-well: #ffffff;
+  --surface-hover: #e4e4e1;
+  --surface-lime: #141414;
+  --surface-hero: #111111;
+  --rail-bg: #111111;
+  --rail-icon: #8a8a8e;
+  --rail-active-bg: #262629;
+  --rail-active-fg: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.04);
+  --shadow-rail: 0 12px 28px rgba(0, 0, 0, 0.12);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.08);
+  --backdrop: rgba(15, 15, 16, 0.36);
+
+  /* ---------- Controls & Data Viz Tokens (Light) ---------- */
+  --toggle-track-off: #d4d4d8;
+  --toggle-track-off-border: rgba(0, 0, 0, 0.08);
+  --toggle-thumb-off: #ffffff;
+  --toggle-thumb-on: #ffffff;
+  --toggle-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --track-bg: #e2e2e0;
+  --grid-line: rgba(0, 0, 0, 0.09);
+  --row-hover: rgba(0, 0, 0, 0.03);
+  --scroll-thumb: #d4d4d8;
+  --scroll-thumb-hover: #a1a1aa;
+  --spd-seg-1: #18181b;
+  --spd-seg-2: #52525b;
+  --spd-seg-3: #16a34a;
+  --spd-seg-4: #a1a1aa;
+
+  /* ---------- Typography Colors ---------- */
+  --text: #0f0f10;
+  --text-body: #2c2c2e;
+  --muted: #6e6e73;
+  --subtle: #98989d;
+
+  /* ---------- Primary Pill Button ---------- */
+  --primary: #111111;
+  --primary-fg: #ffffff;
+
+  /* ---------- Monochrome + Strict Semantic Signals Only ---------- */
+  --accent: #111111;
+  --accent-lime: #18181b;
+  --accent-lime-ink: #ffffff;
+  --accent-violet: #27272a;
+  --accent-gold: #d97706;
+  --sky: #52525b;
+  --emerald: #16a34a;
+  --amber: #d97706;
+  --rose: #dc2626;
+
+  /* Crisp Inverted Monochrome Summary Card */
+  --gradient-card: #111111;
+  --gradient-card-fg: #fafafa;
+
+  /* Legacy alias compatibility */
+  --vn-bg: var(--bg);
+  --vn-surface-1: var(--surface);
+  --vn-surface-2: var(--surface-well);
+  --vn-surface-3: var(--surface-hover);
+  --vn-separator: var(--border);
+  --vn-line: var(--border);
+  --vn-line-strong: var(--border-strong);
+  --vn-text: var(--text);
+  --vn-text-2: var(--muted);
+  --vn-text-3: var(--subtle);
+  --vn-accent: var(--text);
+  --vn-accent-soft: rgba(0, 0, 0, 0.06);
+  --vn-ok: var(--emerald);
+  --vn-ok-fill: var(--emerald);
+  --vn-ok-soft: rgba(22, 163, 74, 0.1);
+  --vn-warn: var(--amber);
+  --vn-warn-fill: var(--amber);
+  --vn-warn-soft: rgba(217, 119, 6, 0.1);
+  --vn-bad: var(--rose);
+  --vn-bad-fill: var(--rose);
+  --vn-bad-soft: rgba(220, 38, 38, 0.1);
+  --vn-off: #d4d4d8;
+
+  /* ---------- Geometry & Fonts ---------- */
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+  --header-h: 60px;
+  --vn-rail-w: 62px;
+  --vn-sidebar-w: 62px;
+  --vn-toc-w: 264px;
+  --vn-inspector-w: 400px;
+
+  --font-sans: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+  --vn-font-ui: var(--font-sans);
+  --vn-font-display: var(--font-sans);
+  --vn-font-mono: var(--font-mono);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* ---------- Pure OLED Black & Grayscale (Zero Purple, Zero Neon Slop) ---------- */
+  --bg: #000000;
+  --surface: #0a0a0b;
+  --surface-elevated: #121214;
+  --surface-head: #070708;
+  --surface-well: #050506;
+  --surface-hover: #1c1c1f;
+  --surface-lime: #121214;
+  --surface-hero: #0a0a0b;
+  --rail-bg: #0a0a0b;
+  --rail-icon: #71717a;
+  --rail-active-bg: #1e1e22;
+  --rail-active-fg: #fafafa;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-rail: 0 12px 32px rgba(0, 0, 0, 0.7);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.88);
+  --backdrop: rgba(0, 0, 0, 0.76);
+
+  /* ---------- Controls & Data Viz Tokens (Dark) ---------- */
+  --toggle-track-off: #27272a;
+  --toggle-track-off-border: rgba(255, 255, 255, 0.08);
+  --toggle-thumb-off: #e4e4e7;
+  --toggle-thumb-on: #052e16;
+  --toggle-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --track-bg: #18181b;
+  --grid-line: rgba(255, 255, 255, 0.08);
+  --row-hover: rgba(255, 255, 255, 0.03);
+  --scroll-thumb: #27272a;
+  --scroll-thumb-hover: #3f3f46;
+  --spd-seg-1: #fafafa;
+  --spd-seg-2: #a1a1aa;
+  --spd-seg-3: #22c55e;
+  --spd-seg-4: #52525b;
+
+  /* ---------- Typography Colors ---------- */
+  --text: #fafafa;
+  --text-body: #d4d4d8;
+  --muted: #8a8a93;
+  --subtle: #52525b;
+
+  /* ---------- Primary Pill Button (Pure White on OLED Black) ---------- */
+  --primary: #fafafa;
+  --primary-fg: #000000;
+
+  /* ---------- Strict Monochrome + Semantic Status Only ---------- */
+  --accent: #fafafa;
+  --accent-lime: #27272a;
+  --accent-lime-ink: #fafafa;
+  --accent-violet: #a1a1aa;
+  --accent-gold: #eab308;
+  --sky: #a1a1aa;
+  --emerald: #22c55e;
+  --amber: #eab308;
+  --rose: #ef4444;
+
+  /* Pure OLED Grayscale Summary Card */
+  --gradient-card: linear-gradient(160deg, #18181b 0%, #0d0d0f 100%);
+  --gradient-card-fg: #fafafa;
+
+  /* Legacy alias compatibility */
+  --vn-bg: var(--bg);
+  --vn-surface-1: var(--surface);
+  --vn-surface-2: var(--surface-well);
+  --vn-surface-3: var(--surface-hover);
+  --vn-separator: var(--border);
+  --vn-line: var(--border);
+  --vn-line-strong: var(--border-strong);
+  --vn-text: var(--text);
+  --vn-text-2: var(--muted);
+  --vn-text-3: var(--subtle);
+  --vn-accent: var(--text);
+  --vn-accent-soft: rgba(255, 255, 255, 0.08);
+  --vn-ok: var(--emerald);
+  --vn-ok-fill: var(--emerald);
+  --vn-ok-soft: rgba(34, 197, 94, 0.12);
+  --vn-warn: var(--amber);
+  --vn-warn-fill: var(--amber);
+  --vn-warn-soft: rgba(234, 179, 8, 0.12);
+  --vn-bad: var(--rose);
+  --vn-bad-fill: var(--rose);
+  --vn-bad-soft: rgba(239, 68, 68, 0.12);
+  --vn-off: #27272a;
+}

@@ -1,0 +1,31 @@
+# Binaries & build outputs
+/vaultnet
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Local secrets & runtime state
+.env
+.env.*
+*.key
+*.pem
+config.local.json
+vault.enc
+.vault.key
+
+# macOS
+.DS_Store
+
+# Embedded Vite build (make ui), compiler cache and local plans
+/webui/dist/
+*.tsbuildinfo
+/work/
+/graphify-out/
+.graphifyignore
