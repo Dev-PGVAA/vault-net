@@ -172,7 +172,7 @@ func TestKillSwitchCachedTargetedSwitchAndVaultProtocolSwitch(t *testing.T) {
 	_ = json.Unmarshal(recV.Body.Bytes(), &vCreated)
 
 	_ = st.Update(func(s *types.AppState) error {
-		s.Vaults[0].Anchor.ExpectedIP = "104.28.251.181"
+		s.Vaults[0].Anchor.ExpectedIP = "198.51.100.181"
 		return nil
 	})
 

@@ -153,7 +153,7 @@ func TestFilterNodesBySmartRules(t *testing.T) {
 
 func TestParseSubscriptionHeaders(t *testing.T) {
 	h := http.Header{}
-	wantTitle := "🇳🇱 Family Anti-DPI VPN"
+	wantTitle := "🇳🇱 Demo Stealth VPN"
 	h.Set("Profile-Title", "base64:"+base64.StdEncoding.EncodeToString([]byte(wantTitle)))
 	h.Set("Profile-Update-Interval", "12")
 	h.Set("Profile-Web-Page-Url", "https://panel.example.com/sub")

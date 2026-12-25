@@ -293,7 +293,7 @@ func TestXHTTPRealityJSONAndAntiLoopSingBoxRules(t *testing.T) {
 
 func TestXrayBridgeVLESSVisionAndHysteria2Salamander(t *testing.T) {
 	multiJSON := `{
-		"remarks": "🇳🇱 Family Anti-DPI",
+		"remarks": "🇳🇱 Demo Stealth",
 		"outbounds": [
 			{
 				"protocol": "vless",

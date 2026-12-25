@@ -233,16 +233,16 @@ func TestFormatMarkdownCurrentAndLegacy(t *testing.T) {
 
 func TestIPAPIIsFreeAndPaidDecode(t *testing.T) {
 	ctx := context.Background()
-	freeJSON := `{"ip":"104.28.251.180","company":"Cloudflare, Inc.","asn":"AS13335 Cloudflare, Inc.","city":"Rotterdam","country":"The Netherlands","timezone":"Europe/Brussels"}`
+	freeJSON := `{"ip":"198.51.100.180","company":"Cloudflare, Inc.","asn":"AS13335 Cloudflare, Inc.","city":"Rotterdam","country":"The Netherlands","timezone":"Europe/Brussels"}`
 	cFree := &http.Client{Transport: probeTransport(func(req *http.Request) (int, string) { return 200, freeJSON })}
-	gotFree := lookupIPAPIIs(ctx, cFree, "104.28.251.180")
+	gotFree := lookupIPAPIIs(ctx, cFree, "198.51.100.180")
 	if gotFree.Error != "" || gotFree.ASN != "AS13335" || gotFree.Org != "Cloudflare, Inc." {
 		t.Fatalf("free tier decode failed: %+v", gotFree)
 	}
 
-	paidJSON := `{"ip":"104.28.251.180","is_vpn":true,"is_datacenter":true,"is_abuser":true,"company":{"name":"Cloudflare, Inc."},"asn":{"asn":13335,"org":"Cloudflare, Inc."},"location":{"country_code":"NL"}}`
+	paidJSON := `{"ip":"198.51.100.180","is_vpn":true,"is_datacenter":true,"is_abuser":true,"company":{"name":"Cloudflare, Inc."},"asn":{"asn":13335,"org":"Cloudflare, Inc."},"location":{"country_code":"NL"}}`
 	cPaid := &http.Client{Transport: probeTransport(func(req *http.Request) (int, string) { return 200, paidJSON })}
-	gotPaid := lookupIPAPIIs(ctx, cPaid, "104.28.251.180")
+	gotPaid := lookupIPAPIIs(ctx, cPaid, "198.51.100.180")
 	if gotPaid.Error != "" || gotPaid.Country != "NL" || !gotPaid.IsVPN || !gotPaid.IsHosting || !gotPaid.IsAbuser {
 		t.Fatalf("paid tier decode failed: %+v", gotPaid)
 	}
@@ -250,7 +250,7 @@ func TestIPAPIIsFreeAndPaidDecode(t *testing.T) {
 
 func TestSTUNBindingResponseParser(t *testing.T) {
 	txID := [12]byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
-	// Construct Binding Success Response (0x0101) with XOR-MAPPED-ADDRESS (0x0020) for 104.28.219.180
+	// Construct Binding Success Response (0x0101) with XOR-MAPPED-ADDRESS (0x0020) for 203.0.113.180
 	// Cookie = 0x21 0x12 0xA4 0x42
 	resp := []byte{
 		0x01, 0x01, 0x00, 0x0c, // type, length=12
@@ -260,24 +260,24 @@ func TestSTUNBindingResponseParser(t *testing.T) {
 	resp = append(resp,
 		0x00, 0x20, 0x00, 0x08, // XOR-MAPPED-ADDRESS, len 8
 		0x00, 0x01, 0x00, 0x00, // reserved, IPv4, port
-		104^0x21, 28^0x12, 219^0xa4, 180^0x42,
+		203^0x21, 0^0x12, 113^0xa4, 180^0x42,
 	)
 	ip, ok := parseSTUNBindingResponse(resp, txID)
-	if !ok || ip != "104.28.219.180" {
-		t.Fatalf("expected 104.28.219.180, got ok=%v ip=%q", ok, ip)
+	if !ok || ip != "203.0.113.180" {
+		t.Fatalf("expected 203.0.113.180, got ok=%v ip=%q", ok, ip)
 	}
 }
 
 func TestEvaluateFindingsMatchesIndependentAuditPenalties(t *testing.T) {
 	rep := types.ScanReport{
-		PrimaryIP:      "104.28.251.180",
+		PrimaryIP:      "198.51.100.180",
 		PrimaryCountry: "NL",
 		Services: []types.ServiceProbeResult{
-			{Key: "chatgpt", ProbeType: "cf_trace", IP: "104.28.251.180", Country: "NL", HTTPStatus: 200},
+			{Key: "chatgpt", ProbeType: "cf_trace", IP: "198.51.100.180", Country: "NL", HTTPStatus: 200},
 		},
 		IPIntel: map[string]types.IPIntel{
-			"104.28.251.180": {
-				IP: "104.28.251.180", Country: "NL", Source: "proxycheck.io",
+			"198.51.100.180": {
+				IP: "198.51.100.180", Country: "NL", Source: "proxycheck.io",
 				IsAbuser: true, IsVPN: true, IsHosting: true,
 				KnownFlags: []string{"abuse", "hosting", "proxy", "tor", "vpn"},
 				Providers: []types.IPProviderObservation{
@@ -290,7 +290,7 @@ func TestEvaluateFindingsMatchesIndependentAuditPenalties(t *testing.T) {
 		Leaks: types.LeakCheckSummary{
 			ClockChecked:     true,
 			DNSChecked:       true,
-			DNSResolverIP:    "2a02:6b8:c43:845c::1",
+			DNSResolverIP:    "2001:db8:c43:845c::1",
 			DNSCountry:       "RU",
 			DNSOrg:           "YANDEX LLC",
 			DNSLeakSuspected: true,
@@ -305,8 +305,8 @@ func TestEvaluateFindingsMatchesIndependentAuditPenalties(t *testing.T) {
 	}
 
 	// Now clean IPv6 exit without abuse or DNS leak -> 100 - 15 (vpn) - 15 (hosting) = 70
-	rep.IPIntel["104.28.251.180"] = types.IPIntel{
-		IP: "2a09:bac5:4e57:26fa::3e2:4c", Country: "NL", Source: "proxycheck.io",
+	rep.IPIntel["198.51.100.180"] = types.IPIntel{
+		IP: "2001:db8:4e57:26fa::1", Country: "NL", Source: "proxycheck.io",
 		IsVPN: true, IsHosting: true,
 		KnownFlags: []string{"abuse", "hosting", "proxy", "tor", "vpn"},
 	}

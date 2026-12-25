@@ -50,13 +50,13 @@ func TestBuildStrictKillSwitchUnderAppleAnchorAndPFValidate(t *testing.T) {
 		AnchorName:   "com.apple/vaultnet.ks",
 		TUNInterface: "utun99",
 	}
-	rules, err := BuildAnchorRulesWithServers(cfg, "", []string{"138.226.222.197", "198.51.100.10/32"})
+	rules, err := BuildAnchorRulesWithServers(cfg, "", []string{"203.0.113.197", "198.51.100.10/32"})
 	if err != nil {
 		t.Fatalf("BuildAnchorRulesWithServers strict: %v", err)
 	}
 	for _, must := range []string{
 		"table <vaultnet_lan> const",
-		"table <vaultnet_vpn> const { 138.226.222.197/32, 198.51.100.10/32 }",
+		"table <vaultnet_vpn> const { 203.0.113.197/32, 198.51.100.10/32 }",
 		"pass out quick to <vaultnet_vpn> keep state",
 		"pass out quick on utun99 all keep state",
 		"block return-rst out log quick inet proto tcp all",
@@ -84,14 +84,14 @@ func TestWriteAnchorFilesReusesCachedCIDRsInTargetedMode(t *testing.T) {
 		TUNInterface:    "utun99",
 		ProtectedRanges: len(cidrs),
 	}
-	if _, err := WriteAnchorFiles(dir, strictCfg, cidrs, []string{"138.226.222.197"}); err != nil {
+	if _, err := WriteAnchorFiles(dir, strictCfg, cidrs, []string{"203.0.113.197"}); err != nil {
 		t.Fatalf("initial WriteAnchorFiles: %v", err)
 	}
 
 	// Switching to targeted mode with nil fresh CIDRs must reuse cached killswitch_cidrs.txt on disk without failing.
 	targetedCfg := strictCfg
 	targetedCfg.Mode = "targeted"
-	prev, err := WriteAnchorFiles(dir, targetedCfg, nil, []string{"138.226.222.197"})
+	prev, err := WriteAnchorFiles(dir, targetedCfg, nil, []string{"203.0.113.197"})
 	if err != nil {
 		t.Fatalf("WriteAnchorFiles targeted with cached table failed: %v", err)
 	}
