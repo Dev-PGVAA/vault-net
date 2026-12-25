@@ -25,7 +25,7 @@
     "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^4.3.4",
     "topojson-client": "^3.1.0",
-    "typescript": "^5.7.2",
+    "typescript": "^7.1.2",
     "vite": "^6.0.6",
     "world-atlas": "^2.0.2"
   }
