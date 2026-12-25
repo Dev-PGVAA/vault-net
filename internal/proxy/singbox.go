@@ -1,12 +1,12 @@
 package proxy
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/netip"
+	"os"
 	"os/exec"
 	"runtime"
 	"strings"
@@ -902,14 +902,26 @@ func attachTransport(out map[string]any, n types.ProxyNode) {
 	}
 }
 
-// ValidateWithSingBox runs `sing-box check -c /dev/stdin` if the local sing-box binary is available.
+// ValidateWithSingBox runs `sing-box check -c <tmpfile>` if the local sing-box binary is available.
 func ValidateWithSingBox(ctx context.Context, cfgJSON []byte) error {
 	bin, err := exec.LookPath("sing-box")
 	if err != nil {
 		return fmt.Errorf("sing-box binary not found in PATH: %w", err)
 	}
-	cmd := exec.CommandContext(ctx, bin, "check", "-c", "/dev/stdin")
-	cmd.Stdin = bytes.NewReader(cfgJSON)
+	f, err := os.CreateTemp("", "vaultnet-sb-check-*.json")
+	if err != nil {
+		return fmt.Errorf("create temp sing-box check config: %w", err)
+	}
+	tmpPath := f.Name()
+	defer func() { _ = os.Remove(tmpPath) }()
+	if _, err := f.Write(cfgJSON); err != nil {
+		_ = f.Close()
+		return fmt.Errorf("write temp sing-box check config: %w", err)
+	}
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("close temp sing-box check config: %w", err)
+	}
+	cmd := exec.CommandContext(ctx, bin, "check", "-c", tmpPath)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("sing-box check failed: %v: %s", err, strings.TrimSpace(string(out)))

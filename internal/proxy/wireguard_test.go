@@ -2,6 +2,7 @@ package proxy
 
 import (
 	"context"
+	"os/exec"
 	"testing"
 
 	"vaultnet/internal/types"
@@ -38,8 +39,10 @@ AllowedIPs = 0.0.0.0/0
 	if err != nil {
 		t.Fatalf("build vault sing-box config with wireguard: %v", err)
 	}
-	if err := ValidateWithSingBox(context.Background(), cfgJSON); err != nil {
-		t.Fatalf("sing-box check failed for wireguard config: %v\n%s", err, string(cfgJSON))
+	if _, err := exec.LookPath("sing-box"); err == nil {
+		if err := ValidateWithSingBox(context.Background(), cfgJSON); err != nil {
+			t.Fatalf("sing-box check failed for wireguard config: %v\n%s", err, string(cfgJSON))
+		}
 	}
 
 	uri := "wg://AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=@198.51.100.11:51820?public_key=BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=&address=10.66.0.3/32#WG-URI"

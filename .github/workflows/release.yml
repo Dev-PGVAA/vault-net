@@ -124,10 +124,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.meta.outputs.version }}
         run: |
-          gh release create "$TAG" \
-            dist/*.dmg \
-            dist/*.tar.gz \
-            dist/*.zip \
-            dist/SHA256SUMS.txt \
-            --title "VaultNet $TAG" \
-            --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/*.dmg \
+              dist/*.tar.gz \
+              dist/*.zip \
+              dist/SHA256SUMS.txt \
+              --clobber
+          else
+            gh release create "$TAG" \
+              dist/*.dmg \
+              dist/*.tar.gz \
+              dist/*.zip \
+              dist/SHA256SUMS.txt \
+              --title "VaultNet $TAG" \
+              --generate-notes
+          fi
