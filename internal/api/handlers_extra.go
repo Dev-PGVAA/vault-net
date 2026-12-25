@@ -20,7 +20,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"vaultnet/internal/accounts"
@@ -1520,18 +1519,7 @@ func probeSingleNodeWire(ctx context.Context, node types.ProxyNode, physIndex in
 	addr := net.JoinHostPort(resolvedHost, fmt.Sprintf("%d", node.Port))
 	dialer := net.Dialer{Timeout: 3 * time.Second}
 	if physIndex > 0 && !isLoopback {
-		dialer.Control = func(network, address string, c syscall.RawConn) error {
-			_ = c.Control(func(fd uintptr) {
-				if strings.HasSuffix(network, "6") || isV6 {
-					// IPV6_BOUND_IF (125 on macOS)
-					_ = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IPV6, 125, physIndex)
-				} else {
-					// IP_BOUND_IF (25 on macOS)
-					_ = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IP, 25, physIndex)
-				}
-			})
-			return nil
-		}
+		bindDialerToInterface(&dialer, isV6, physIndex)
 	}
 	network := "tcp4"
 	if isV6 {

@@ -117,7 +117,9 @@ func TestCageWrapperAndPresetCollisions(t *testing.T) {
 
 func newCageTestServer(t *testing.T) *Server {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	fakeHome := t.TempDir()
+	t.Setenv("HOME", fakeHome)
+	t.Setenv("USERPROFILE", fakeHome)
 	st, err := store.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -129,5 +131,9 @@ func newCageTestServer(t *testing.T) *Server {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	return &Server{store: st, cageMgr: cages.NewManager(st.DataDir()), selfBinary: "/bin/sh"}
+	fakeBin := filepath.Join(t.TempDir(), "vaultnet-test-cli")
+	if err := os.WriteFile(fakeBin, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return &Server{store: st, cageMgr: cages.NewManager(st.DataDir()), selfBinary: fakeBin}
 }

@@ -14,7 +14,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"vaultnet/internal/killswitch"
@@ -160,10 +159,8 @@ func isInstalledHelperCurrent(bundledPath string) bool {
 	if err != nil || st.IsDir() {
 		return false
 	}
-	if statT, ok := st.Sys().(*syscall.Stat_t); ok {
-		if statT.Uid != 0 || (st.Mode().Perm()&0o022) != 0 {
-			return false
-		}
+	if !isRootOwnedHelper(st) {
+		return false
 	}
 	if a, err1 := os.ReadFile(InstalledHelperPath); err1 == nil {
 		if b, err2 := os.ReadFile(bundledPath); err2 == nil {

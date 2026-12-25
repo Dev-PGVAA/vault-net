@@ -4,12 +4,16 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"vaultnet/internal/types"
 )
 
 func TestT3CodeIntegrationConnectSyncAndDisconnect(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX wrapper symlink test is skipped on Windows")
+	}
 	fakeHome := t.TempDir()
 	t.Setenv("HOME", fakeHome)
 

@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -407,7 +408,11 @@ func (m *Manager) ShellCommand(ctx context.Context, cage types.AGYCageConfig, va
 		}
 		shell := os.Getenv("SHELL")
 		if shell == "" {
-			shell = "/bin/zsh"
+			if runtime.GOOS == "darwin" {
+				shell = "/bin/zsh"
+			} else {
+				shell = "/bin/bash"
+			}
 		}
 		cmd := exec.CommandContext(ctx, shell, "-i")
 		cmd.Env = cageEnv(m.HomeDir(cage), vault, os.Getenv("PATH"), "xterm-256color")

@@ -98,7 +98,7 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Println(`VaultNet — VPN Aggregator, Claude-Cage Safeboxes & Channel Test Suite (macOS)
+	fmt.Println(`VaultNet — VPN Aggregator, Safeboxes & Channel Test Suite
 
 Usage:
   vaultnet serve [--addr 127.0.0.1:24800] [--open]     Start local daemon & Signal Graphite Web UI
@@ -132,6 +132,17 @@ func runMCP(args []string) {
 	if err := srv.ServeStdio(ctx, os.Stdin, os.Stdout); err != nil && !errors.Is(err, context.Canceled) {
 		fmt.Fprintf(os.Stderr, "VaultNet MCP error: %v\n", err)
 		os.Exit(1)
+	}
+}
+
+func openURLInBrowser(urlStr string) {
+	switch runtime.GOOS {
+	case "darwin":
+		_ = exec.Command("open", urlStr).Start()
+	case "linux":
+		_ = exec.Command("xdg-open", urlStr).Start()
+	case "windows":
+		_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", urlStr).Start()
 	}
 }
 
@@ -173,8 +184,8 @@ func runServe(args []string) {
 
 	urlStr := "http://" + *addr
 	fmt.Printf("VaultNet daemon listening on %s\n", urlStr)
-	if *openBrowser && runtime.GOOS == "darwin" {
-		_ = exec.Command("open", urlStr).Start()
+	if *openBrowser {
+		openURLInBrowser(urlStr)
 	}
 
 	sigCh := make(chan os.Signal, 1)

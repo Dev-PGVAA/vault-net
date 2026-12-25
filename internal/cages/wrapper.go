@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"vaultnet/internal/types"
@@ -126,14 +127,24 @@ func (m *Manager) wrapperScript(cage types.AGYCageConfig, vaultnetBin string) (s
 		cage.ID, shellQuote(vaultnetBin), shellQuote(dataDir), shellQuote(cage.ID)), nil
 }
 
+func isExecutableFile(info os.FileInfo) bool {
+	if !info.Mode().IsRegular() {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return true
+	}
+	return info.Mode()&0o111 != 0
+}
+
 func (m *Manager) wrapperCurrent(cage types.AGYCageConfig, vaultnetBin string) bool {
 	path := WrapperPath(cage)
 	info, err := os.Lstat(path)
-	if err != nil || !info.Mode().IsRegular() || info.Mode()&0o111 == 0 || info.Size() > 8192 {
+	if err != nil || !isExecutableFile(info) || info.Size() > 8192 {
 		return false
 	}
 	bin, err := os.Stat(vaultnetBin)
-	if err != nil || !bin.Mode().IsRegular() || bin.Mode()&0o111 == 0 {
+	if err != nil || !isExecutableFile(bin) {
 		return false
 	}
 	expected, err := m.wrapperScript(cage, vaultnetBin)
@@ -152,7 +163,7 @@ func (m *Manager) InstallWrapper(cage types.AGYCageConfig, vaultnetBin string) (
 		return "", fmt.Errorf("VaultNet CLI path is unavailable")
 	}
 	info, err := os.Stat(vaultnetBin)
-	if err != nil || !info.Mode().IsRegular() || info.Mode()&0o111 == 0 {
+	if err != nil || !isExecutableFile(info) {
 		return "", fmt.Errorf("VaultNet CLI %q is unavailable or not executable", vaultnetBin)
 	}
 	script, err := m.wrapperScript(cage, vaultnetBin)

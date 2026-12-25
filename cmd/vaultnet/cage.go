@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 
 	"vaultnet/internal/cages"
 	"vaultnet/internal/store"
@@ -83,7 +82,7 @@ func execCage(dataDir, id string, login bool, extra []string) error {
 				if cmd.Env == nil {
 					cmd.Env = os.Environ()
 				}
-				return syscall.Exec(cmd.Path, cmd.Args, cmd.Env)
+				return execReplace(cmd)
 			}
 		}
 		return fmt.Errorf("linked Safebox %q for cage %q not found", cage.VaultID, id)

@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/Dev-PGVAA/vault-net/actions/workflows/ci.yml"><img src="https://github.com/Dev-PGVAA/vault-net/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%2013%2B-lightgrey.svg" alt="macOS 13+" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg" alt="macOS | Linux | Windows" />
 </p>
 
 ---
@@ -45,10 +45,15 @@ VaultNet combines a system VPN client, per-account isolated workspaces, and a ne
 ### 1-Click VPS Setup
 - Interactive SSH bootstrapper (strict host-key verification, Same-ASN REALITY SNI scanner) and standalone Ubuntu/Debian script generator for `VLESS-REALITY` + `Hysteria2`.
 
-## Requirements
+## Requirements & Platform Support
 
-- **OS:** macOS 13 or later (tested on Apple Silicon)
-- **Build tools:** Xcode Command Line Tools, Go `1.26.4+`, Node.js, `pnpm`
+| Platform | Package | Included | Platform Notes |
+|---|---|---|---|
+| **macOS 13+** (`arm64` / `amd64`) | `VaultNet-<ver>-macos-<arch>.dmg` | Native `VaultNet.app` (AppKit + WKWebView + Menu Bar HUD), `vaultnet` CLI, `vaultnet-helper` | Full feature set: `utun99` System TUN, `pf` kill switch, Keychain Vault, local client auto-discovery, Safeboxes, Docker/OrbStack cages + PTY, diagnostics, VPS deployer |
+| **Linux** (`amd64` / `arm64`) | `vaultnet-<ver>-linux-<arch>.tar.gz` | `vaultnet` CLI + local daemon with embedded Web UI (`vaultnet serve --open`) | Proxy/subscription import, multi-hop, `sing-box` Safeboxes & `EgressGate`, isolated Chromium launcher, Docker cages + PTY, file-key Vault, MCP, diagnostics, VPS deployer. macOS `pf`/TUN helper & AppKit shell are macOS-only. |
+| **Windows** (`amd64` / `arm64`) | `vaultnet-<ver>-windows-<arch>.zip` | `vaultnet.exe` + embedded Web UI + `Start-VaultNet.bat` | Proxy/subscription import, multi-hop, `sing-box` Safeboxes & `EgressGate`, isolated Chrome/Edge launcher, file-key Vault, MCP, diagnostics, VPS deployer. Embedded Unix PTY, `pf`/TUN helper, and AppKit shell are not available on Windows. |
+
+- **Build tools:** Go `1.26.4+`, Node.js, `pnpm` (plus Xcode Command Line Tools on macOS for `.app`/`.dmg`)
 - **Runtime tools:**
   - [`sing-box`](https://sing-box.sagernet.org/) (required for VPN tunnels and Safebox sidecars)
   - [`xray`](https://github.com/XTLS/Xray-core) (optional, only for `xhttp` transport bridge)
@@ -60,7 +65,7 @@ VaultNet combines a system VPN client, per-account isolated workspaces, and a ne
 # 1. Install frontend dependencies
 pnpm --dir web install --frozen-lockfile
 
-# 2. Build embedded UI, privileged helper, and CLI binary
+# 2. Build embedded UI, privileged helper (macOS), and CLI binary
 make build
 
 # 3. Run Go test suite with race detector
@@ -69,18 +74,27 @@ make test
 
 > Go embeds the compiled frontend from `webui/dist` (which is gitignored). Run `make build` or `make ui` after editing files under `web/`.
 
-### Running
+### Packaging Releases (`.dmg`, Linux, Windows)
 
 ```sh
-# Start local daemon and open the web UI in your browser
+# Start local daemon and open the web UI in your browser (macOS / Linux / Windows)
 make run
 
-# Package and install native macOS VaultNet.app
-# Note: replaces an existing /Applications/VaultNet.app (or ~/Applications/VaultNet.app)
+# Package and install native macOS VaultNet.app (macOS only)
 make app
+
+# Build macOS drag-to-Applications disk image (dist/VaultNet-<version>-macos-<arch>.dmg)
+make dmg
+
+# Cross-compile Linux (.tar.gz) and Windows (.zip) release archives into dist/
+make release-linux
+make release-windows
+
+# Build everything on macOS: macOS arm64+amd64 DMGs, Linux & Windows archives, and SHA256SUMS.txt
+make release-all
 ```
 
-The built `.app` bundle is also kept at `dist/VaultNet.app`.
+Pushing a version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which verifies tests across macOS, Linux, and Windows and publishes all 6 platform archives + `SHA256SUMS.txt` to GitHub Releases.
 
 ## CLI Reference
 

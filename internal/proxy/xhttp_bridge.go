@@ -13,7 +13,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"vaultnet/internal/types"
@@ -387,7 +386,7 @@ func ensureXrayBridgeWithIPs(
 	cmd.Stdin = devNull
 	cmd.Stdout = lf
 	cmd.Stderr = lf
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	detachCmd(cmd)
 	if err := cmd.Start(); err != nil {
 		_ = lf.Close()
 		if devNull != nil {
@@ -486,15 +485,7 @@ func ResolveUpstreamServerIPs(ctx context.Context, host string) []string {
 				PreferGo: true,
 				Dial: func(dctx context.Context, _, _ string) (net.Conn, error) {
 					d := net.Dialer{Timeout: 1100 * time.Millisecond}
-					if physIndex > 0 {
-						d.Control = func(_, _ string, c syscall.RawConn) error {
-							_ = c.Control(func(fd uintptr) {
-								// IP_BOUND_IF (25 on macOS) pins DNS query directly to physical NIC
-								_ = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IP, 25, physIndex)
-							})
-							return nil
-						}
-					}
+					bindDialerToInterface(&d, physIndex)
 					return d.DialContext(dctx, proto, ns)
 				},
 			}
@@ -556,20 +547,7 @@ func StopXrayBridge(dataDir, key string) {
 	if err == nil {
 		pid, pErr := strconv.Atoi(strings.TrimSpace(string(raw)))
 		if pErr == nil && pid > 1 {
-			out, cErr := exec.Command("/bin/ps", "-p", strconv.Itoa(pid), "-o", "comm=").Output()
-			if cErr == nil && strings.Contains(strings.ToLower(string(out)), "xray") {
-				_ = syscall.Kill(pid, syscall.SIGTERM)
-				for i := 0; i < 8; i++ {
-					time.Sleep(40 * time.Millisecond)
-					if syscall.Kill(pid, 0) != nil {
-						break
-					}
-				}
-				if syscall.Kill(pid, 0) == nil {
-					_ = syscall.Kill(pid, syscall.SIGKILL)
-					time.Sleep(40 * time.Millisecond)
-				}
-			}
+			stopXrayPID(pid)
 		}
 	}
 	_ = os.Remove(pidPath)

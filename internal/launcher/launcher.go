@@ -59,6 +59,19 @@ func macAppSearchDirs() []string {
 }
 
 func DetectBrowsers() []BrowserCandidate {
+	switch runtime.GOOS {
+	case "linux":
+		return detectLinuxBrowsers()
+	case "windows":
+		return detectWindowsBrowsers()
+	case "darwin":
+		return detectMacBrowsers()
+	default:
+		return nil
+	}
+}
+
+func detectMacBrowsers() []BrowserCandidate {
 	apps := []struct {
 		AppName string
 		BinName string
@@ -77,6 +90,57 @@ func DetectBrowsers() []BrowserCandidate {
 			p := filepath.Join(d, a.AppName+".app", "Contents", "MacOS", a.BinName)
 			if st, err := os.Stat(p); err == nil && !st.IsDir() {
 				found = append(found, BrowserCandidate{Name: a.AppName, Path: p})
+				break
+			}
+		}
+	}
+	return found
+}
+
+func detectLinuxBrowsers() []BrowserCandidate {
+	candidates := []struct {
+		Name string
+		Bins []string
+	}{
+		{"Google Chrome", []string{"google-chrome", "google-chrome-stable"}},
+		{"Brave Browser", []string{"brave-browser", "brave"}},
+		{"Chromium", []string{"chromium", "chromium-browser"}},
+		{"Microsoft Edge", []string{"microsoft-edge", "microsoft-edge-stable"}},
+	}
+	var found []BrowserCandidate
+	for _, c := range candidates {
+		for _, bin := range c.Bins {
+			if p, err := exec.LookPath(bin); err == nil && p != "" {
+				found = append(found, BrowserCandidate{Name: c.Name, Path: p})
+				break
+			}
+		}
+	}
+	return found
+}
+
+func detectWindowsBrowsers() []BrowserCandidate {
+	roots := []string{}
+	for _, envKey := range []string{"ProgramFiles", "ProgramFiles(x86)", "LocalAppData"} {
+		if v := strings.TrimSpace(os.Getenv(envKey)); v != "" {
+			roots = append(roots, v)
+		}
+	}
+	candidates := []struct {
+		Name string
+		Rel  string
+	}{
+		{"Google Chrome", filepath.Join("Google", "Chrome", "Application", "chrome.exe")},
+		{"Brave Browser", filepath.Join("BraveSoftware", "Brave-Browser", "Application", "brave.exe")},
+		{"Microsoft Edge", filepath.Join("Microsoft", "Edge", "Application", "msedge.exe")},
+		{"Chromium", filepath.Join("Chromium", "Application", "chrome.exe")},
+	}
+	var found []BrowserCandidate
+	for _, c := range candidates {
+		for _, root := range roots {
+			p := filepath.Join(root, c.Rel)
+			if st, err := os.Stat(p); err == nil && !st.IsDir() {
+				found = append(found, BrowserCandidate{Name: c.Name, Path: p})
 				break
 			}
 		}
@@ -166,7 +230,7 @@ func LaunchBrowser(vault types.VaultConfig, browserPath, initialURL, selfBinary 
 	if browserPath == "" {
 		cands := DetectBrowsers()
 		if len(cands) == 0 {
-			return 0, fmt.Errorf("не найден Chromium-браузер (установите Google Chrome, Brave или Chromium)")
+			return 0, fmt.Errorf("no Chromium-based browser found (install Google Chrome, Brave, Chromium, or Microsoft Edge)")
 		}
 		browserPath = cands[0].Path
 	}

@@ -44,7 +44,7 @@ func NewManager(runDir string) (*Manager, error) {
 func (m *Manager) Start(ctx context.Context, id string, cfgJSON []byte) (*SidecarInstance, error) {
 	bin, err := exec.LookPath("sing-box")
 	if err != nil {
-		return nil, fmt.Errorf("sing-box не найден в PATH (установите `brew install sing-box`): %w", err)
+		return nil, fmt.Errorf("sing-box not found in PATH (install sing-box first): %w", err)
 	}
 	if err := ValidateWithSingBox(ctx, cfgJSON); err != nil {
 		return nil, err

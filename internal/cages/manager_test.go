@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -15,11 +16,11 @@ func TestSanitizeSlugAndWrapperPath(t *testing.T) {
 		t.Fatalf("unexpected slug: %q", got)
 	}
 	wp1 := DefaultWrapperPath("agy-1")
-	if !strings.HasSuffix(wp1, "/.local/bin/vaultnet-agy-1") {
+	if !strings.HasSuffix(filepath.ToSlash(wp1), "/.local/bin/vaultnet-agy-1") {
 		t.Fatalf("expected no duplicate agy prefix, got %q", wp1)
 	}
 	wpCustom := DefaultWrapperPath("work")
-	if !strings.HasSuffix(wpCustom, "/.local/bin/vaultnet-agy-work") {
+	if !strings.HasSuffix(filepath.ToSlash(wpCustom), "/.local/bin/vaultnet-agy-work") {
 		t.Fatalf("expected vaultnet-agy-work, got %q", wpCustom)
 	}
 }
@@ -66,9 +67,11 @@ func TestWriteBuildContextAndInstallWrapper(t *testing.T) {
 	if !mgr.wrapperCurrent(cage, bin) || mgr.wrapperCurrent(cage, "/bin/sh") {
 		t.Fatalf("unexpected wrapper status: %s", raw)
 	}
-	argv, err := exec.Command(wrapperPath, "--login", "one two", "$(false)").CombinedOutput()
-	if err != nil || !strings.HasSuffix(string(argv), "--cage\nagy-1\n--\n--login\none two\n$(false)\n") {
-		t.Fatalf("unexpected wrapper execution: %q, %v", argv, err)
+	if runtime.GOOS != "windows" {
+		argv, err := exec.Command(wrapperPath, "--login", "one two", "$(false)").CombinedOutput()
+		if err != nil || !strings.HasSuffix(string(argv), "--cage\nagy-1\n--\n--login\none two\n$(false)\n") {
+			t.Fatalf("unexpected wrapper execution: %q, %v", argv, err)
+		}
 	}
 	other := NewManager(t.TempDir())
 	if _, err := other.InstallWrapper(cage, bin); err == nil {

@@ -7,7 +7,6 @@ import (
 	"net"
 	"os/exec"
 	"strings"
-	"syscall"
 	"time"
 
 	"vaultnet/internal/egressgate"
@@ -89,7 +88,7 @@ func Run11Vectors(
 			_ = c.Close()
 		}
 	}
-	sidecarAlive := sidecarPID > 0 && syscall.Kill(sidecarPID, 0) == nil
+	sidecarAlive := isProcessAlive(sidecarPID)
 	switch {
 	case !gateOpen:
 		add(2, "proxy_transport", "Gate Status & Network Interface", "fail", "The Safebox gate is not open.", time.Since(t0))
