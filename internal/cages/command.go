@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -180,7 +181,11 @@ func commandArgs(cage types.AGYCageConfig, home string, login bool, extra []stri
 	}
 	result := []string{"acp"}
 	if home != "" {
-		result = append(result, "--gemini-dir", filepath.Join(home, ".gemini"), "--app-data-dir", "antigravity-cli")
+		geminiDir := filepath.Join(home, ".gemini")
+		if isContainer {
+			geminiDir = path.Join(home, ".gemini")
+		}
+		result = append(result, "--gemini-dir", geminiDir, "--app-data-dir", "antigravity-cli")
 	}
 	if cage.DisableTelemetry {
 		hasFlag := false

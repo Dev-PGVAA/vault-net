@@ -113,7 +113,7 @@ func TestAGYAndBrowserArguments(t *testing.T) {
 	}
 	got := isolatedBrowserArgs("/cage-home", types.VaultConfig{ListenPort: 23456},
 		[]string{"--proxy-server=direct://", "--user-data-dir", "/host-profile", "--enable-quic", "--new-window", "https://example.test"})
-	want := []string{"--user-data-dir=/cage-home/browser-profile", "--proxy-server=socks5://127.0.0.1:23456"}
+	want := []string{"--user-data-dir=" + filepath.Join("/cage-home", "browser-profile"), "--proxy-server=socks5://127.0.0.1:23456"}
 	if !reflect.DeepEqual(got[:2], want) || !reflect.DeepEqual(got[len(got)-2:], []string{"--new-window", "https://example.test"}) || len(got) != 12 {
 		t.Fatalf("unexpected browser args: %q", got)
 	}
