@@ -1,0 +1,669 @@
+/* ==========================================================================
+   VaultNet Motion System — Inspired by Transitions.dev (transitions.dev/library)
+   Tactile microinteractions, spring toggles, sliding pills, blur swaps,
+   origin-aware menus, directional page transitions, and strict reduced-motion.
+   ========================================================================== */
+
+:root {
+  /* Easing curves */
+  --td-ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --td-ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --td-ease-bounce-soft: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --td-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --td-ease-close: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Durations */
+  --td-dur-micro: 80ms;
+  --td-dur-quick: 150ms;
+  --td-dur-fast: 240ms;
+  --td-dur-medium: 320ms;
+  --td-dur-slow: 400ms;
+  --td-dur-stagger: 40ms;
+
+  /* Optical scale & blur steps */
+  --td-blur-small: 2px;
+  --td-blur-medium: 3.5px;
+  --td-scale-tiny: 0.99;
+  --td-scale-small: 0.98;
+  --td-scale-medium: 0.97;
+  --td-scale-large: 0.96;
+}
+
+/* ---------- Core Keyframes ---------- */
+
+@keyframes tdPageForward {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(var(--td-blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdPageBackward {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(var(--td-blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tdBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes tdModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(var(--td-scale-large));
+    filter: blur(var(--td-blur-medium));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdModalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(var(--td-scale-medium));
+    filter: blur(var(--td-blur-small));
+  }
+}
+
+@keyframes tdDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tdDrawerOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes tdDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(var(--td-scale-medium));
+    filter: blur(var(--td-blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdDropdownInUp {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(var(--td-scale-medium));
+    filter: blur(var(--td-blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdDropdownOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-3px) scale(var(--td-scale-tiny));
+    filter: blur(var(--td-blur-small));
+  }
+}
+
+@keyframes tdDropdownOutUp {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(3px) scale(var(--td-scale-tiny));
+    filter: blur(var(--td-blur-small));
+  }
+}
+
+@keyframes tdNoticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(var(--td-scale-small));
+    filter: blur(var(--td-blur-medium));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdErrorShake {
+  0% { transform: translateX(0); }
+  24% { transform: translateX(5px); }
+  50% { transform: translateX(-5px); }
+  74% { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes tdTextSwap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(var(--td-blur-medium));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdIconPop {
+  from {
+    opacity: 0;
+    transform: scale(0.62) rotate(-14deg);
+    filter: blur(var(--td-blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdTextShimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+@keyframes tdCardRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(var(--td-blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes tdProgressSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
+/* ---------- 1. Keyboard-Only Focus Ring (no fade, zero mouse flash) ---------- */
+
+.nx-app button:focus-visible,
+.nx-app a:focus-visible,
+.nx-app input:focus-visible,
+.nx-app select:focus-visible,
+.nx-app textarea:focus-visible,
+.np-menu:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--emerald) 78%, var(--text));
+  outline-offset: 2px;
+}
+
+.nx-app button:focus:not(:focus-visible),
+.nx-app a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---------- 2. Tactile Buttons: Fast Hover In (95ms), Slow Smooth Out (260ms), Dip on Press ---------- */
+
+.nx-app .btn,
+.nx-app .btn-sm,
+.nx-pill-cta,
+.nx-circle-btn,
+.toolbar-icon-btn,
+.nx-ip-copy {
+  transition:
+    background-color 260ms var(--td-ease-smooth-out),
+    border-color 260ms var(--td-ease-smooth-out),
+    color 260ms var(--td-ease-smooth-out),
+    box-shadow 280ms var(--td-ease-smooth-out),
+    opacity 220ms var(--td-ease-smooth-out),
+    transform 220ms var(--td-ease-smooth-out);
+}
+
+.nx-app .btn:hover:not(:disabled),
+.nx-app .btn-sm:hover:not(:disabled),
+.nx-pill-cta:hover:not(:disabled),
+.nx-circle-btn:hover:not(:disabled),
+.toolbar-icon-btn:hover:not(:disabled),
+.nx-ip-copy:hover:not(:disabled) {
+  transition-duration: 95ms, 95ms, 95ms, 120ms, 95ms, 140ms;
+}
+
+.nx-app .btn:active:not(:disabled),
+.nx-app .btn-sm:active:not(:disabled),
+.nx-pill-cta:active:not(:disabled),
+.nx-ip-copy:active:not(:disabled) {
+  transform: scale(var(--td-scale-medium));
+  transition-duration: var(--td-dur-micro);
+}
+
+.nx-circle-btn:active:not(:disabled),
+.toolbar-icon-btn:active:not(:disabled) {
+  transform: scale(0.93);
+  transition-duration: var(--td-dur-micro);
+}
+
+/* Connect Hero CTA: tactile dip + smooth spring release */
+.nx-connect-btn {
+  transition:
+    transform 240ms var(--td-ease-smooth-out),
+    box-shadow 280ms var(--td-ease-smooth-out),
+    background-color 260ms var(--td-ease-smooth-out),
+    color 220ms var(--td-ease-smooth-out);
+}
+
+.nx-connect-btn:hover:not(:disabled) {
+  transition-duration: 110ms, 160ms, 180ms, 160ms;
+}
+
+.nx-connect-btn:active:not(:disabled) {
+  transform: scale(0.975);
+  transition-duration: var(--td-dur-micro);
+}
+
+/* ---------- 3. Spring Toggle Switch (Double-Bounce Thumb + Press Stretch) ---------- */
+
+.vn-toggle {
+  transition:
+    background-color 240ms var(--td-ease-smooth-out),
+    border-color 240ms var(--td-ease-smooth-out),
+    transform 120ms var(--td-ease-smooth-out);
+}
+
+.vn-toggle:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.vn-toggle-thumb {
+  transition:
+    transform 320ms var(--td-ease-bounce),
+    width 180ms var(--td-ease-smooth-out),
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.vn-toggle-sm:active:not(:disabled) .vn-toggle-thumb {
+  width: 14px;
+}
+.vn-toggle-sm[data-checked='true']:active:not(:disabled) .vn-toggle-thumb {
+  transform: translateX(10px);
+}
+
+.vn-toggle-md:active:not(:disabled) .vn-toggle-thumb,
+.vn-toggle-lg:active:not(:disabled) .vn-toggle-thumb {
+  width: 17px;
+}
+.vn-toggle-md[data-checked='true']:active:not(:disabled) .vn-toggle-thumb,
+.vn-toggle-lg[data-checked='true']:active:not(:disabled) .vn-toggle-thumb {
+  transform: translateX(11px);
+}
+
+/* ---------- 4. Gliding Pill Indicator for All .segmented Controls ---------- */
+
+.segmented {
+  position: relative;
+  isolation: isolate;
+}
+
+.segmented::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--pill-w, 0px);
+  transform: translateX(var(--pill-x, 0px));
+  opacity: var(--pill-op, 0);
+  border-radius: 6px;
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 280ms var(--td-ease-bounce-soft),
+    width 240ms var(--td-ease-smooth-out),
+    opacity 150ms ease;
+}
+
+/* Main workspace pill-style segmented controls (.nx-center .segmented) use high-contrast --primary pill + --primary-fg ink */
+.nx-center .segmented::before {
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+.segmented[data-glider='init']::before {
+  transition: none;
+}
+
+.segmented button {
+  position: relative;
+  z-index: 1;
+  transition:
+    color 220ms var(--td-ease-smooth-out),
+    background-color 220ms var(--td-ease-smooth-out),
+    transform var(--td-dur-micro) var(--td-ease-smooth-out);
+}
+
+.segmented button:hover:not(.active) {
+  transition-duration: 90ms;
+}
+
+.segmented[data-glider='ready'] button.active,
+.segmented[data-glider='init'] button.active {
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+
+.nx-center .segmented[data-glider='ready'] button.active,
+.nx-center .segmented[data-glider='init'] button.active {
+  background: transparent;
+  color: var(--primary-fg);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* ---------- 5. Left Navigation Rail Gliding Active Orb & Delayed Tooltips ---------- */
+
+.nx-rail-nav {
+  position: relative;
+}
+
+.nx-rail-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--rail-active-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 300ms var(--td-ease-bounce-soft);
+}
+
+.nx-rail-nav .nx-rail-btn {
+  z-index: 1;
+  transition:
+    background-color 240ms var(--td-ease-smooth-out),
+    color 220ms var(--td-ease-smooth-out),
+    transform 160ms var(--td-ease-smooth-out);
+}
+
+.nx-rail-nav .nx-rail-btn:hover {
+  transition-duration: 90ms, 90ms, 140ms;
+}
+
+.nx-rail-nav .nx-rail-btn.active {
+  background: transparent;
+  color: var(--rail-active-fg);
+}
+
+.nx-rail-nav .nx-rail-btn.active:hover {
+  background: transparent;
+  color: var(--rail-active-fg);
+}
+
+/* Delayed in (80ms), crisp glide, instant out (60ms) */
+.nx-rail-btn::after {
+  transition:
+    opacity 60ms ease-out 0ms,
+    transform 60ms ease-out 0ms;
+}
+
+.nx-rail-btn:hover::after {
+  transition:
+    opacity 150ms var(--td-ease-smooth-out) 80ms,
+    transform 160ms var(--td-ease-smooth-out) 80ms;
+}
+
+/* ---------- 6. Directional Page Transitions & Text Blur Swaps ---------- */
+
+.nx-view-stage {
+  animation: tdPageForward var(--td-dur-fast) var(--td-ease-smooth-out) both;
+}
+
+.nx-view-stage[data-dir='backward'] {
+  animation-name: tdPageBackward;
+}
+
+.td-text-swap {
+  display: inline-block;
+  animation: tdTextSwap var(--td-dur-fast) var(--td-ease-smooth-out) both;
+}
+
+.td-icon-pop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: tdIconPop 260ms var(--td-ease-bounce) both;
+}
+
+.td-status-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--text) 0%,
+    var(--text) 35%,
+    color-mix(in srgb, var(--emerald) 70%, #ffffff) 50%,
+    var(--text) 65%,
+    var(--text) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tdTextShimmer 1.8s linear infinite;
+}
+
+/* Subtle staggered card entrance on Overview */
+.nx-deck-stack > .nx-hero-globe-card {
+  animation: tdCardRise 260ms var(--td-ease-smooth-out) both;
+}
+
+.nx-deck-stack > .nx-bento-2 > .nx-card:nth-child(1) {
+  animation: tdCardRise 260ms var(--td-ease-smooth-out) 45ms both;
+}
+
+.nx-deck-stack > .nx-bento-2 > .nx-card:nth-child(2) {
+  animation: tdCardRise 260ms var(--td-ease-smooth-out) 90ms both;
+}
+
+/* ---------- 7. Origin-Aware Dropdowns (NodePicker) ---------- */
+
+.np-chevron {
+  transition: transform 220ms var(--td-ease-smooth-out), color 160ms ease;
+}
+
+.np-root.open .np-chevron {
+  transform: rotate(180deg);
+  color: var(--text);
+}
+
+.np-menu {
+  animation: tdDropdownIn var(--td-dur-fast) var(--td-ease-smooth-out) both;
+}
+
+.np-menu.up {
+  animation-name: tdDropdownInUp;
+}
+
+.np-menu[data-state='closing'] {
+  animation: tdDropdownOut var(--td-dur-quick) var(--td-ease-close) forwards;
+  pointer-events: none;
+}
+
+.np-menu.up[data-state='closing'] {
+  animation-name: tdDropdownOutUp;
+}
+
+.np-option {
+  transition:
+    background-color 180ms var(--td-ease-smooth-out),
+    transform var(--td-dur-micro) var(--td-ease-smooth-out);
+}
+
+.np-option:hover,
+.np-option.hi {
+  transition-duration: 75ms;
+}
+
+.np-option:active {
+  transform: scale(0.988);
+}
+
+/* ---------- 8. Modals & Edge Drawers (Open + Smooth Close) ---------- */
+
+.modal-backdrop {
+  animation: tdBackdropIn 180ms var(--td-ease-smooth-out) both;
+}
+
+.modal-backdrop[data-state='closing'] {
+  animation: tdBackdropOut 150ms var(--td-ease-close) forwards;
+  pointer-events: none;
+}
+
+.modal-backdrop .cmd-box {
+  animation: tdModalIn var(--td-dur-fast) var(--td-ease-smooth-out) both;
+}
+
+.modal-backdrop[data-state='closing'] .cmd-box {
+  animation: tdModalOut 150ms var(--td-ease-close) forwards;
+}
+
+.drawer-backdrop {
+  animation: tdBackdropIn 200ms var(--td-ease-smooth-out) both;
+}
+
+.drawer-backdrop[data-state='closing'] {
+  animation: tdBackdropOut 160ms var(--td-ease-close) forwards;
+  pointer-events: none;
+}
+
+.drawer-backdrop .drawer {
+  animation: tdDrawerIn 280ms var(--td-ease-drawer) both;
+}
+
+.drawer-backdrop[data-state='closing'] .drawer {
+  animation: tdDrawerOut 170ms var(--td-ease-close) forwards;
+}
+
+/* ---------- 9. Notices / Toasts (Blur-Rise + Error Shake) ---------- */
+
+.notice {
+  animation: tdNoticeIn 260ms var(--td-ease-smooth-out) both;
+}
+
+.notice-bad {
+  animation:
+    tdNoticeIn 220ms var(--td-ease-smooth-out) both,
+    tdErrorShake 300ms var(--td-ease-smooth-out) 160ms;
+}
+
+/* ---------- 10. Progress Bars & Subscription Quota Fill ---------- */
+
+.progress-line > div {
+  position: relative;
+  overflow: hidden;
+  transition: width 320ms var(--td-ease-smooth-out);
+}
+
+.progress-line > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: tdProgressSheen 1.5s var(--td-ease-smooth-out) infinite;
+}
+
+.vn-sub-quota-fill {
+  transition: width 420ms var(--td-ease-smooth-out), background-color 220ms ease;
+}
+
+/* ---------- 11. Strict Reduced Motion Override ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-view-stage,
+  .td-text-swap,
+  .td-icon-pop,
+  .td-status-shimmer,
+  .nx-deck-stack > .nx-hero-globe-card,
+  .nx-deck-stack > .nx-bento-2 > .nx-card,
+  .np-menu,
+  .modal-backdrop,
+  .modal-backdrop .cmd-box,
+  .drawer-backdrop,
+  .drawer-backdrop .drawer,
+  .notice,
+  .notice-bad,
+  .progress-line > div::after {
+    animation: none !important;
+    filter: none !important;
+  }
+
+  .td-status-shimmer {
+    color: var(--text) !important;
+    background: none !important;
+  }
+
+  .segmented::before,
+  .nx-rail-indicator,
+  .vn-toggle-thumb,
+  .vn-sub-quota-fill {
+    transition: none !important;
+  }
+}

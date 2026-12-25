@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install web dependencies
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Build web UI & run design lint
+        run: |
+          pnpm --dir web run build
+          pnpm --dir web run check:design
+
+      - name: Run Go tests (race)
+        env:
+          VAULTNET_DISABLE_KEYCHAIN: "1"
+        run: go test -count=1 -race ./...
+
+      - name: Build CLI, helper, and macOS app binary
+        run: |
+          mkdir -p bin
+          go build -o ./vaultnet ./cmd/vaultnet
+          go build -o ./bin/vaultnet-helper ./cmd/vaultnet-helper
+          CGO_ENABLED=1 go build -o ./bin/VaultNet ./cmd/vaultnet-app
