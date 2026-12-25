@@ -14,9 +14,53 @@
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg" alt="macOS | Linux | Windows" />
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/overview-dark.jpg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/overview-light.jpg" />
+    <img src="assets/screenshots/overview-dark.jpg" alt="VaultNet Overview — System VPN, interactive globe, routing, and Safeboxes" width="100%" />
+  </picture>
+</p>
+
 ---
 
-VaultNet combines a system VPN client, per-account isolated workspaces, and a network leak/benchmark suite in one local-first macOS application. It runs `sing-box` as an external sidecar process, exposes a native macOS window and menu bar HUD (`AppKit` + `WKWebView`), and includes a CLI (`vaultnet`) plus a local stdio MCP server.
+VaultNet combines a system VPN client, per-account isolated workspaces, and a network leak/benchmark suite in one local-first desktop application. It runs `sing-box` as an external sidecar process, ships a native macOS window and menu bar HUD (`AppKit` + `WKWebView`), and provides a cross-platform CLI (`vaultnet`) with an embedded Web UI and a local stdio MCP server.
+
+## Interface Tour
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/screenshots/diagnostics.jpg" alt="VaultNet Diagnostics — 21-endpoint visibility and Multi-IP leak audit" width="100%" />
+      <p align="center"><strong>Visibility &amp; Leak Diagnostics</strong><br /><sub>21-endpoint AI/CDN trace audit, exit IP reputation, DNS/STUN/IPv6 checks, and Multi-IP split detection.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/screenshots/cages.jpg" alt="VaultNet Cages — Isolated Docker workspaces with resource monitoring and project quarantine" width="100%" />
+      <p align="center"><strong>Isolated Cages &amp; Safeboxes</strong><br /><sub>Per-account Docker cages pinned to a Safebox gate, live CPU/RAM/disk metrics, project quarantine review, and embedded terminal.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/screenshots/vps.jpg" alt="VaultNet VPS & Tools — 1-click VLESS-REALITY and Hysteria2 SSH bootstrapper" width="100%" />
+      <p align="center"><strong>1-Click Stealth VPS Setup</strong><br /><sub>Same-ASN REALITY SNI scanner, pinned SSH host-key verification, and standalone Ubuntu/Debian bootstrap script generator.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/screenshots/settings.jpg" alt="VaultNet Settings — Lifecycle, timezone sync, and appearance controls" width="100%" />
+      <p align="center"><strong>Native Controls &amp; Themes</strong><br /><sub>Launch at login, auto-arm kill switch, macOS app timezone sync, telemetry cadence, and Dark OLED / Light Alabaster modes.</sub></p>
+    </td>
+  </tr>
+</table>
+
+<details>
+  <summary><strong>Dark OLED &amp; Light Alabaster themes side-by-side</strong></summary>
+  <br />
+  <table>
+    <tr>
+      <td width="50%"><img src="assets/screenshots/overview-dark.jpg" alt="VaultNet Dark OLED theme" width="100%" /></td>
+      <td width="50%"><img src="assets/screenshots/overview-light.jpg" alt="VaultNet Light Alabaster theme" width="100%" /></td>
+    </tr>
+  </table>
+</details>
 
 ## Features
 
