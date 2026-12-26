@@ -14,6 +14,7 @@
 VaultNet combines a system VPN client, per-account isolated workspaces, and a network leak/benchmark suite in one local-first desktop application. It runs `sing-box` as an external sidecar process, ships a native macOS window and menu bar HUD (`AppKit` + `WKWebView`), and provides a cross-platform CLI (`vaultnet`) with an embedded Web UI and a local stdio MCP server.
 
 ## Interface Tour
+[Watch the 23-second interface demo](assets/demo.mp4) · Simulated network and terminal data.
 
 <table>
   <tr>
